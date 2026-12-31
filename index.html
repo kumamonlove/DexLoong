@@ -95,6 +95,9 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 .authors{display:grid;gap:6px;font:500 17px/1.55 system-ui;color:#f0eafd}
 .authors ul{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
 .authors li{white-space:nowrap}
+.authors sup.affiliation,.institutions sup{font:600 11px/1 system-ui;color:#c8b6ec}
+.authors sup.affiliation+sup{margin-left:1px}
+.institutions sup{position:absolute;right:calc(100% + 5px);top:calc(50% - 24px)}
 .authors sup,.author-key sup{color:#ffce78;line-height:1;margin-left:3px;font-size:13px}
 .authors .contact,.author-key .contact{font:600 14px/1 Georgia,serif}
 .author-key{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;color:#baafcd;font-size:12px;margin:9px 0 17px}
@@ -104,7 +107,7 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   .authors ul{display:contents}
   .author-key{gap:4px 12px;font-size:11px}
 }
-@media(max-width:530px){
+@media(max-width:590px){
   .authors{display:grid;grid-template-columns:repeat(2,max-content);column-gap:22px;font-size:clamp(13px,3.8vw,16px)}
 }
 .rank{
@@ -125,13 +128,13 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 .rank small{display:block;margin-top:4px;font:600 10px/1.2 system-ui;letter-spacing:.13em;text-transform:uppercase}
 .rank:hover b{color:#ffebbc}
 .institutions{
-  max-width:760px;margin:0 auto 26px;display:grid;align-items:center;
+  max-width:610px;margin:0 auto 22px;display:grid;align-items:center;
   grid-template-columns:1.12fr .95fr 1fr;padding:0 1%
 }
-.institutions a{display:grid;place-items:center;justify-self:center;width:78%;min-height:44px}
+.institutions a{position:relative;display:grid;place-items:center;justify-self:center;width:78%;min-height:44px}
 .institutions img{display:block;width:100%;height:auto;grid-area:1/1}
 /* Keep the marks in color and use light lettering on the dark page. */
-.institutions .hric{width:92%;max-width:225px;--split:27%;--logo:url(assets/hric.png)}
+.institutions .hric{width:92%;max-width:180px;--split:27%;--logo:url(assets/hric.png)}
 .institutions .ntu{width:68%;--split:30%;--logo:url(assets/ntu.webp)}
 .institutions :is(.hric,.ntu) img{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
 .institutions .hric img{filter:brightness(1.4)}
@@ -158,9 +161,10 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   .hero{padding-top:24px}
   .hero p{font-size:12px;margin-bottom:16px}
   .institutions{padding:3px 0;margin-bottom:16px}
-  .institutions .hric{width:100%}
-  .institutions .ntu{width:80%}
-  .institutions a:last-child{width:84%}
+  .institutions .hric{width:88%}
+  .institutions .ntu{width:71%}
+  .institutions a:last-child{width:76%}
+  .institutions sup{right:100%;top:1px;font-size:10px}
   .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
   .stats div{min-height:94px;padding:11px 3px}
   .stats dd{font-size:30px}
@@ -224,16 +228,16 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   <p>26 bimanual tasks · 4 conditions · 50 episodes per condition</p>
   <div class="authors" role="group" aria-label="Authors" aria-describedby="author-key">
     <ul aria-label="Equal contribution">
-      <li>Zeyang Gao<sup>*</sup></li>
-      <li>Siyang Shen<sup>*</sup></li>
-      <li>Yanwen Liu<sup>*</sup></li>
+      <li aria-describedby="org-1">Zeyang Gao<sup class="affiliation">1</sup><sup>*</sup></li>
+      <li aria-describedby="org-1">Siyang Shen<sup class="affiliation">1</sup><sup>*</sup></li>
+      <li aria-describedby="org-1">Yanwen Liu<sup class="affiliation">1</sup><sup>*</sup></li>
     </ul>
     <ul aria-label="Corresponding authors">
-      <li>Xiangtong Yao<sup class="contact">†</sup></li>
-      <li>Yongyao Li<sup class="contact">†</sup></li>
-      <li>Boyang Xing<sup class="contact">†</sup></li>
-      <li>Yufei Liu<sup class="contact">†</sup></li>
-      <li>Zhenshan Bing<sup class="contact">†</sup></li>
+      <li aria-describedby="org-2">Xiangtong Yao<sup class="affiliation">2</sup><sup class="contact">†</sup></li>
+      <li aria-describedby="org-1">Yongyao Li<sup class="affiliation">1</sup><sup class="contact">†</sup></li>
+      <li aria-describedby="org-1">Boyang Xing<sup class="affiliation">1</sup><sup class="contact">†</sup></li>
+      <li aria-describedby="org-1">Yufei Liu<sup class="affiliation">1</sup><sup class="contact">†</sup></li>
+      <li aria-describedby="org-3">Zhenshan Bing<sup class="affiliation">3</sup><sup class="contact">†</sup></li>
     </ul>
   </div>
   <div id="author-key" class="author-key">
@@ -242,13 +246,16 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   </div>
   <div class="institutions" role="group" aria-label="Institutions">
     <a class="hric" href="https://www.openloong.net/" title="人形机器人（上海）有限公司 · 国家地方共建人形机器人创新中心">
-      <img src="assets/hric.png" width="450" height="150" alt="National and Local Co-Built Humanoid Robotics Innovation Center">
+      <sup>1</sup>
+      <img id="org-1" src="assets/hric.png" width="450" height="150" alt="National and Local Co-Built Humanoid Robotics Innovation Center">
     </a>
     <a class="ntu" href="https://www.ntu.edu.sg/" title="新加坡南洋理工大学">
-      <img src="assets/ntu.webp" width="600" height="215" alt="Nanyang Technological University, Singapore">
+      <sup>2</sup>
+      <img id="org-2" src="assets/ntu.webp" width="600" height="215" alt="Nanyang Technological University, Singapore">
     </a>
     <a href="https://www.nju.edu.cn/en/" title="南京大学">
-      <img src="assets/nju.png" width="829" height="203" alt="Nanjing University">
+      <sup>3</sup>
+      <img id="org-3" src="assets/nju.png" width="829" height="203" alt="Nanjing University">
     </a>
   </div>
   <dl class="stats" id="results" aria-label="Overall results">
