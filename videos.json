@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{{ site.static_files | where: "extname", ".mp4" | map: "path" | jsonify }}

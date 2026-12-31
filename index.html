@@ -3,14 +3,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DexLoong</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4bf6b' d='M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0'/%3E%3C/svg%3E">
+<link rel="preload" href="bench2dex.json" as="fetch" crossorigin>
+<link rel="preload" href="dexloong.csv" as="fetch" crossorigin>
+<script src="results.js" defer></script>
 <style>
-body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 75% 10%,#123943,transparent 60%),#080f17;color:#f5fafb;font:18px system-ui}
-main{text-align:center}h1{font-size:clamp(3rem,13vw,9rem);letter-spacing:-.065em;margin:0}
-span,a{color:#6cebd6}p{color:#bdced9;margin:1rem 0 3rem}a{text-underline-offset:6px}
+*{box-sizing:border-box}
+body{margin:0;color:#eeeaf9;background:radial-gradient(ellipse 70% 430px at 50% 0,#302443,transparent),#100f18;font:15px/1.5 system-ui}
+main{max-width:1040px;margin:auto;padding:0 4% 80px}
+nav,.controls,.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #ffffff1c}
+a{color:#dcc1ff;text-underline-offset:4px}nav a{text-decoration:none}
+strong{font: bold 24px Georgia}em,small{color:#e6c280}
+hgroup{text-align:center;margin:48px 0 32px}
+small{font:12px monospace;letter-spacing:.2em}
+h1{font:normal clamp(36px,6vw,68px) Georgia;margin:8px 0}
+p,footer{color:#b4afc6;margin:8px 0}
+.board-head h2{font-size:28px}
+.controls{gap:8px;font-size:14px}
+select,button{color:inherit;font:inherit;background:#211e30;border:1px solid #423952;border-radius:9px;padding:9px;cursor:pointer;max-width:100%}
+button{background:none;border-color:transparent}
+button:hover,button[aria-pressed=true]{background:#392c4e;color:#efe1ff;border-color:#735691}
+.controls select{padding:6px 9px}
+#types{display:flex;flex-wrap:wrap;gap:5px;font-size:13px}
+#types button{padding:5px 9px}
+.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:10px 0}
+#count{font-size:13px;color:#bcb3d0}
+h2{font:26px Georgia;margin:0}
+#chart{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;text-align:left;font-variant-numeric:tabular-nums;font-size:14px}
+#chart :is(th,td){padding:7px 10px;border-bottom:1px solid #ffffff10}
+#chart thead th{background:#211d2e;color:#c7bdda;font:600 12px system-ui;letter-spacing:.04em}
+#chart thead th:first-child{width:66px;border-radius:10px 0 0 0}
+#chart thead th:nth-child(2){width:30%}
+#chart thead th:nth-child(3){width:94px}
+#chart thead th:last-child{text-align:right;border-radius:0 10px 0 0}
+#chart tr>:first-child{text-align:center}
+#chart tbody th{overflow-wrap:anywhere;font-weight:500}
+.row:hover{background:#ffffff06}
+.place{color:#bcb1cd;font-weight:600}
+.ours{background:#efbd6510;color:#ffdb99}
+.ours:hover{background:#efbd651b}
+.ours .place{color:#ffca6b;box-shadow:inset 3px 0 #efba5c}
+.tag,.source{display:inline-block;border:1px solid #ffffff20;border-radius:6px;padding:2px 7px;font:600 11px/1.45 system-ui;color:#cfc2eb;background:#ac94ff0d}
+.tag[data-type=Agent]{color:#e7c2ff}
+.tag[data-type=WAM],.tag[data-type=VTWAM]{color:#95d7ed}
+.tag[data-type=VLA],.tag[data-type=VTAM]{color:#a9e1cb}
+.source{margin-left:8px;color:#ffd78e;border-color:#efbd6555;background:#efbd6510}
+.measure{display:flex;align-items:center;gap:12px;justify-content:flex-end}
+.measure b{min-width:72px;text-align:right}
+.track{flex:1;height:7px;border-radius:6px;background:#282535;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#8560c6,#d4acff);border-radius:6px}
+.ours i{background:linear-gradient(90deg,#bf8748,#ffe4a7)}
+.missing{color:#938aa6}
+#expand-board{display:block;margin:6px auto;padding:7px 15px;color:#dac4fa;font-size:13px}
+#expand-board[hidden]{display:none}
+#expand-board::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
+#expand-board[aria-expanded=true]::after{transform:rotate(225deg)}
+footer{font-size:12px;border-top:1px solid #393447;padding-top:10px;display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+footer details[open]{width:100%}
+footer summary{color:#dcc1ff;cursor:pointer}
+#gallery{margin-top:30px}
+@media(max-width:900px){
+  .controls{display:grid;grid-template-columns:1fr 1fr 1.6fr;width:100%}
+  .controls select{min-width:0}
+}
+@media(max-width:660px){
+  .controls{grid-template-columns:1fr 1fr;font-size:13px}
+  #task{grid-column:1/-1}
+  .board-head h2{font-size:25px}
+  #types button{padding:5px 6px}
+  #chart{font-size:13px}
+  #chart :is(th,td){padding:6px 4px}
+  #chart thead th{font-size:11px;letter-spacing:0}
+  #chart thead th:first-child{width:38px}
+  #chart thead th:nth-child(2){width:auto}
+  #chart thead th:nth-child(3){width:60px}
+  #chart thead th:last-child{width:25%}
+  .measure{display:grid;gap:5px;justify-content:stretch}
+  .measure b{min-width:0;grid-row:1}
+  .track{height:4px}
+  .tag,.source{font-size:10px;padding:1px 4px}
+  .source{margin-left:4px}
+  hgroup{margin:30px 0}button{padding:6px}
+}
+html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:22px 0 48px}article{border:1px solid #3b334f;border-radius:14px;overflow:hidden;background:#1b1926}article div,video{aspect-ratio:16/9;width:100%;display:grid;place-content:center;text-align:center;color:#bdaed7;background:radial-gradient(ellipse,#382955,transparent),repeating-linear-gradient(45deg,#241f35 0 1px,transparent 1px 14px)}article div:before{content:"◇";font:42px Georgia;color:#d6b274}article a{display:block;padding:14px;font-size:14px;text-decoration:none}article a:hover{text-decoration:underline}nav{gap:8px;font-size:14px}nav strong{margin-right:auto}#gallery h2{font-size:40px}
+.hero{text-align:center;padding:32px 0 0}
+.hero h1{margin:10px 0 0;font-size:clamp(54px,7vw,84px);letter-spacing:-.045em}
+.hero p{font-size:14px;margin:8px 0 22px}
+.rank{
+  display:inline-flex;align-items:center;gap:10px;color:#ffce74;
+  font:17px Georgia,serif;border-radius:40px;padding:5px 12px;
+  background:linear-gradient(105deg,#fcb8540b,#efae3821,#fcb8540b);
+  border:1px solid #d9ac5255
+}
+.rank[hidden]{display:none}
+.rank b{font:700 22px Georgia,serif}
+.rank svg{width:16px;height:24px;fill:currentColor}
+.rank svg:last-child{transform:scaleX(-1)}
+.rank span{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.1em;border-left:1px solid #caa1567a;padding-left:10px}
+.institutions{
+  max-width:760px;margin:0 auto 26px;display:grid;align-items:center;
+  grid-template-columns:1.12fr .95fr 1fr;padding:0 1%
+}
+.institutions a{display:grid;place-items:center;justify-self:center;width:78%;min-height:44px}
+.institutions img{display:block;width:100%;height:auto;grid-area:1/1}
+/* Keep the marks in color and use light lettering on the dark page. */
+.institutions .hric{width:92%;max-width:225px;--split:27%;--logo:url(assets/hric.png)}
+.institutions .ntu{width:68%;--split:30%;--logo:url(assets/ntu.webp)}
+.institutions :is(.hric,.ntu) img{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.institutions .hric img{filter:brightness(1.4)}
+.institutions :is(.hric,.ntu)::after{
+  content:"";grid-area:1/1;width:100%;height:100%;background:var(--logo) center/contain no-repeat;
+  clip-path:inset(0 0 0 var(--split));filter:brightness(0) invert(.94)
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:0 0 30px}
+.stats div{
+  display:flex;flex-direction:column;justify-content:center;
+  background:#161320;border:1px solid #3a3050;border-radius:14px;
+  padding:14px 4px 16px;min-height:108px
+}
+.stats dt{order:1;font:13px/1.35 system-ui;color:#b7adca}
+.stats dd{font:700 35px/1.16 system-ui;letter-spacing:-.035em;color:#ffbf4e;margin:0 0 3px}
+.stats .status{font-weight:600;color:#eac281}
+@media(min-width:661px){nav{gap:24px}}
+@media(max-width:370px){
+  nav{font-size:12px;gap:6px}
+  nav strong{font-size:19px}
+  .rank{gap:6px;font-size:15px;padding:4px 8px}
+  .rank span{padding-left:6px;font-size:10px}
+  .hero p{max-width:220px;margin-inline:auto;text-wrap:balance}
+  #types button{font-size:12px;padding:5px 4px}
+}
+@media(max-width:660px){
+  .hero{padding-top:24px}
+  .hero p{font-size:12px;margin-bottom:16px}
+  .institutions{padding:3px 0;margin-bottom:16px}
+  .institutions .hric{width:100%}
+  .institutions .ntu{width:80%}
+  .institutions a:last-child{width:84%}
+  .stats{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:22px}
+  .stats div{min-height:94px;padding:11px 3px}
+  .stats dd{font-size:30px}
+  .stats dt{font-size:12px}
+}
 </style>
 <main>
-<h1>Dex<span>Loong</span></h1>
-<p>Project website coming soon.</p>
-<a href="https://github.com/kumamonlove/DexLoong">View on GitHub ↗</a>
+<nav><strong><em>✦</em> DexLoong</strong><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
+<header class="hero">
+  <div id="rank" class="rank" hidden>
+    <svg viewBox="0 0 18 28" aria-hidden="true"><path id="laurel" d="M16 27Q3 22 6 8Q5 4 10 1Q10 6 7 8L6 12Q7 9 12 8Q11 13 6 14L7 18Q8 14 13 14Q12 18 8 19L11 23Q10 20 15 19Q15 23 12 24L17 26ZM6 14Q0 12 1 6Q5 8 6 14M8 20Q1 20 0 14Q5 15 8 20M13 25Q7 27 3 21Q9 21 13 25"/></svg>
+    <b id="position"></b> Bench2Dex <span id="rank-note"></span>
+    <svg viewBox="0 0 18 28" aria-hidden="true"><use href="#laurel"/></svg>
+  </div>
+  <h1>DexLoong</h1>
+  <p>26 bimanual tasks · 4 conditions · 50 episodes per condition</p>
+  <div class="institutions" role="group" aria-label="Institutions">
+    <a class="hric" href="https://www.openloong.net/" title="人形机器人（上海）有限公司 · 国家地方共建人形机器人创新中心">
+      <img src="assets/hric.png" width="450" height="150" alt="National and Local Co-Built Humanoid Robotics Innovation Center">
+    </a>
+    <a class="ntu" href="https://www.ntu.edu.sg/" title="新加坡南洋理工大学">
+      <img src="assets/ntu.webp" width="600" height="215" alt="Nanyang Technological University, Singapore">
+    </a>
+    <a href="https://www.nju.edu.cn/en/" title="南京大学">
+      <img src="assets/nju.png" width="829" height="203" alt="Nanjing University">
+    </a>
+  </div>
+  <dl class="stats" id="results" aria-label="Overall results">
+    <div><dt>success rate,<br>all 26 tasks <span class="status" id="sr-status"></span></dt><dd id="overall-sr">—</dd></div>
+    <div><dt>Bench2Dex score<br><span class="status" id="score-note"></span></dt><dd id="overall-score">—</dd></div>
+    <div><dt>arm–hand<br>configurations</dt><dd id="setups">—</dd></div>
+    <div><dt>demonstrations or<br>models at test time</dt><dd aria-label="Not yet confirmed">—</dd></div>
+  </dl>
+</header>
+<div class="board-head" id="leaderboard">
+<h2 id="board-title">Leaderboard</h2>
+<div class="controls">
+<select id="metric" aria-label="Metric"><option>Success rate</option><option>Stage completion</option><option selected>Score</option></select>
+<select id="condition" aria-label="Condition"><option>All conditions</option><option>None</option><option>Equi.</option><option>Inv.</option><option>Full</option></select>
+<select id="task" aria-label="Task"><option>All 26 tasks</option></select>
+</div>
+</div>
+<div class="filters">
+  <div id="types" role="group" aria-label="Filter by method type"></div>
+  <span id="count" role="status">Loading results…</span>
+</div>
+<table id="chart" aria-labelledby="board-title">
+  <thead><tr>
+    <th scope="col">Rank</th><th scope="col">Method</th><th scope="col">Type</th>
+    <th scope="col" id="metric-heading" aria-sort="descending">Score ↓</th>
+  </tr></thead>
+  <tbody id="standings"></tbody>
+</table>
+<button id="expand-board" type="button" aria-expanded="false" aria-controls="standings" hidden></button>
+<footer>
+<span>Local comparison · <a href="https://bench2dex.github.io/Bench2Dex-Leaderboard/">Bench2Dex ↗</a> · 28 Dec 2026</span>
+<details><summary>Scoring &amp; ranking</summary>
+<p>The headline rank compares DexLoong with entries that have a published score in this snapshot. It is not an official leaderboard rank. Demo values are placeholders.</p>
+<p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value.</p>
+Score = 0.45 × success rate + 0.45 × stage completion + 10 × efficiency. Available only across all tasks and conditions.</details></footer>
+<hgroup id="gallery"><small>✦　GALLERY　✦</small><h2>Task videos</h2><p>Select a task title to see its results.</p><select id="clips" aria-label="Video task"><option>All 26 tasks</option></select></hgroup><div id="grid"></div>
 </main>
 </html>
