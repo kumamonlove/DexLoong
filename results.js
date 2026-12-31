@@ -21,7 +21,7 @@ function readTable(csv, tasks) {
       const v = ['none','equi','inv','full'].map(c=>number(k+'_'+c))
       return [mean(v),...v]
     })
-    rows.set(name,{values,eff:number('efficiency'),demo:get('status')!=='measured'})
+    rows.set(name,{values,eff:number('efficiency'),measured:get('status')==='measured'})
   }
   return tasks.map(name=>{
     if (!rows.has(name)) throw Error('Missing task: '+name)
@@ -42,20 +42,19 @@ function rankMethods(entries) {
 }
 
 function showSummary(rows, methods, configurations) {
+  const complete = rows.every(r=>r.measured)
+  byId('setups').textContent = configurations.length
+  byId('rank').hidden = false
+  if (!complete) return null
   const sr = mean(rows.map(r=>r.values[0][0]))
   const lscr = mean(rows.map(r=>r.values[1][0]))
   const score = .45*(sr+lscr) + 10*mean(rows.map(r=>r.eff))
-  const demo = rows.some(r=>r.demo)
   const scores = methods.map(p=>p.score).filter(Number.isFinite)
   const position = '#' + (1 + scores.filter(n=>n>score).length)
   byId('overall-sr').textContent = Number(sr.toFixed(2))+'%'
-  byId('sr-status').textContent = demo ? '· demo' : ''
   byId('overall-score').textContent = score.toFixed(1)
-  byId('setups').textContent = configurations.length
   byId('position').textContent = position
-  byId('rank-note').textContent = demo ? 'Demo ranking' : 'Local ranking'
-  byId('score-note').textContent = position+' of '+(scores.length+1)+(demo?' · demo':' · local')
-  byId('rank').hidden = false
+  byId('score-note').textContent = position+' of '+(scores.length+1)
   return score
 }
 
@@ -98,37 +97,38 @@ async function load() {
     const t = task.selectedIndex, c = condition.selectedIndex
     const selected = t ? [rows[t-1]] : rows
     const avg = i=>mean(selected.map(r=>r.values[i][c]))
-    const ours = k===2 ? score : avg(k)
+    const ours = selected.every(r=>r.measured) ? (k===2 ? score : avg(k)) : null
     const value = p=>k===2?p.score:p.values[t][k][c]
-    const demo = selected.some(r=>r.demo)
     const entries = methods.map(p=>({name:p.name,type:aliases[p.type]||p.type,value:value(p)}))
-    entries.push({name:'DexLoong', type:'Agent', value:ours, own:true})
+    const dexloong = {name:'DexLoong',type:'Agent',value:ours,own:true}
+    if (ours!==null) entries.push(dexloong)
     const ranked = rankMethods(entries)
     const matches = ranked.filter(entry=>filter==='All'||entry.type===filter)
-    const visible = expanded ? matches : matches.slice(0,previewSize)
-    toggle.hidden = matches.length <= previewSize
+    const slots = ours===null ? [dexloong,...matches] : matches
+    const visible = expanded ? slots : slots.slice(0,previewSize)
+    toggle.hidden = slots.length <= previewSize
     toggle.setAttribute('aria-expanded',String(expanded))
-    toggle.textContent = expanded ? 'Show fewer' : 'Show all '+matches.length+' methods'
+    toggle.textContent = expanded ? 'Show fewer' : 'Show all '+slots.length+' methods'
     for (const btn of types.children) btn.setAttribute('aria-pressed',btn.textContent===filter)
     byId('metric-heading').textContent = metric.selectedOptions[0].textContent+' ↓'
-    byId('count').textContent = visible.length+' of '+matches.length+' methods'+(filter==='All'?'':' · overall ranks')
+    byId('count').textContent = visible.length+' of '+slots.length+' methods'+(filter==='All'?'':' · overall ranks')
     standings.replaceChildren()
     for (const entry of visible) {
       const row = standings.insertRow()
-      row.className = 'row'+(entry.own?' ours':'')+(entry.rank?'':' missing')
+      row.className = 'row'+(entry.own?' ours':'')+(entry.rank||entry.own?'':' missing')
       const place = row.insertCell()
       place.className = 'place'
       place.textContent = entry.rank ?? '—'
       const name = document.createElement('th')
       name.scope = 'row'
       name.textContent = entry.name
-      row.append(name)
       if (entry.own) {
         const note = document.createElement('span')
         note.className = 'source'
-        note.textContent = demo?'Demo':'Self-reported'
+        note.textContent = 'Ours'
         name.append(note)
       }
+      row.append(name)
       const tag = document.createElement('span')
       tag.className = 'tag'
       tag.textContent = tag.dataset.type = entry.type

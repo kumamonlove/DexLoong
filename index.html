@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4bf6b' d='M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0'/%3E%3C/svg%3E">
 <link rel="preload" href="bench2dex.json?v=2" as="fetch" crossorigin>
 <link rel="preload" href="dexloong.csv" as="fetch" crossorigin>
-<script src="results.js?v=3" defer></script>
+<script src="results.js?v=4" defer></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#eeeaf9;background:radial-gradient(ellipse 70% 430px at 50% 0,#302443,transparent),#100f18;font:15px/1.5 system-ui}
@@ -14,7 +14,8 @@ main{max-width:1040px;margin:auto;padding:0 4% 80px}
 nav,.controls,.board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 nav{padding:22px 0;border-bottom:1px solid #ffffff1c}
 a{color:#dcc1ff;text-underline-offset:4px}nav a{text-decoration:none}
-strong{font: bold 24px Georgia}em,small{color:#e6c280}
+.brand{margin-right:auto;width:clamp(105px,34vw,138px)}
+.brand svg{display:block;width:100%;height:auto}
 small{font:12px monospace;letter-spacing:.2em}
 h1{font:normal clamp(36px,6vw,68px) Georgia;margin:8px 0}
 p,footer{color:#b4afc6;margin:8px 0}
@@ -85,7 +86,7 @@ footer summary{color:#dcc1ff;cursor:pointer}
   .source{margin-left:4px}
   button{padding:6px}
 }
-html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:22px 0 48px}article{border:1px solid #3b334f;border-radius:14px;overflow:hidden;background:#1b1926}article div,video{aspect-ratio:16/9;width:100%;display:grid;place-content:center;text-align:center;color:#bdaed7;background:radial-gradient(ellipse,#382955,transparent),repeating-linear-gradient(45deg,#241f35 0 1px,transparent 1px 14px)}article div:before{content:"◇";font:42px Georgia;color:#d6b274}article a{display:block;padding:14px;font-size:14px;text-decoration:none}article a:hover{text-decoration:underline}nav{gap:8px;font-size:14px}nav strong{margin-right:auto}
+html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:22px 0 48px}article{border:1px solid #3b334f;border-radius:14px;overflow:hidden;background:#1b1926}article div,video{aspect-ratio:16/9;width:100%;display:grid;place-content:center;text-align:center;color:#bdaed7;background:radial-gradient(ellipse,#382955,transparent),repeating-linear-gradient(45deg,#241f35 0 1px,transparent 1px 14px)}article div:before{content:"◇";font:42px Georgia;color:#d6b274}article a{display:block;padding:14px;font-size:14px;text-decoration:none}article a:hover{text-decoration:underline}nav{gap:8px;font-size:14px}
 .hero{text-align:center;padding:32px 0 0}
 .hero h1{width:min(100%,496px);margin:16px auto 0;position:relative;line-height:1}
 .hero h1 span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
@@ -150,7 +151,6 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 @media(min-width:661px){nav{gap:24px}}
 @media(max-width:370px){
   nav{font-size:12px;gap:6px}
-  nav strong{font-size:19px}
   .hero p{max-width:220px;margin-inline:auto;text-wrap:balance}
   #types button{font-size:12px;padding:5px 4px}
 }
@@ -190,16 +190,16 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 .equipment dd{grid-row:2;margin:3px 0 0;color:#f0eaf9;font-size:14px}
 .equipment :nth-child(n+3){border-left:1px solid #ffffff16;padding-left:16px}
 </style>
-<main>
-<nav><strong><em>✦</em> DexLoong</strong><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
+<main id="top">
+<nav><a class="brand" href="#top" aria-label="DexLoong"><svg viewBox="0 0 554 130" aria-hidden="true"><use href="#wordmark"/></svg></a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
 <header class="hero">
   <a id="rank" class="rank" href="#leaderboard" hidden>
-    <b id="position"></b>
-    <span>Bench2Dex<small id="rank-note"></small></span>
+    <b id="position">—</b>
+    <span>Bench2Dex<small>Overall rank</small></span>
   </a>
   <h1>
     <span>DexLoong</span>
-    <svg viewBox="0 0 554 130" aria-hidden="true" focusable="false">
+    <svg id="wordmark" viewBox="0 0 554 130" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="gold" x2="0" y2="1">
           <stop stop-color="#ffecae"/>
@@ -252,10 +252,10 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
     </a>
   </div>
   <dl class="stats" id="results" aria-label="Overall results">
-    <div><dt>success rate,<br>all 26 tasks <span class="status" id="sr-status"></span></dt><dd id="overall-sr">—</dd></div>
-    <div><dt>Bench2Dex score<br><span class="status" id="score-note"></span></dt><dd id="overall-score">—</dd></div>
+    <div><dt>success rate,<br>all 26 tasks</dt><dd id="overall-sr">—</dd></div>
+    <div><dt>Bench2Dex score<br><span id="score-note">all conditions</span></dt><dd id="overall-score">—</dd></div>
     <div><dt>arm–hand<br>configurations</dt><dd id="setups">—</dd></div>
-    <div><dt>demonstrations or<br>models at test time</dt><dd aria-label="Not yet confirmed">—</dd></div>
+    <div><dt>expert examples or<br>models at test time</dt><dd aria-label="Not yet confirmed">—</dd></div>
   </dl>
 </header>
 <div class="board-head" id="leaderboard">
@@ -281,8 +281,8 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 <footer>
 <span>Local comparison · <a href="https://bench2dex.github.io/Bench2Dex-Leaderboard/">Bench2Dex ↗</a> · 28 Dec 2026</span>
 <details><summary>Scoring &amp; ranking</summary>
-<p>The headline rank compares DexLoong with entries that have a published score in this snapshot. It is not an official leaderboard rank. Demo values are placeholders.</p>
-<p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value.</p>
+<p>The overall rank compares our measured results with the published scores in this snapshot. It is independent of the official leaderboard.</p>
+<p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value. Unscored methods do not receive a rank.</p>
 Score = 0.45 × success rate + 0.45 × stage completion + 10 × efficiency. Available only across all tasks and conditions.</details></footer>
 <section id="gallery" aria-labelledby="gallery-title">
   <header class="gallery-head">
