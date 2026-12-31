@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DexLoong</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4bf6b' d='M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0'/%3E%3C/svg%3E">
-<link rel="preload" href="bench2dex.json" as="fetch" crossorigin>
+<link rel="preload" href="bench2dex.json?v=2" as="fetch" crossorigin>
 <link rel="preload" href="dexloong.csv" as="fetch" crossorigin>
-<script src="results.js" defer></script>
+<script src="results.js?v=2" defer></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#eeeaf9;background:radial-gradient(ellipse 70% 430px at 50% 0,#302443,transparent),#100f18;font:15px/1.5 system-ui}
@@ -146,6 +146,13 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   .stats dd{font-size:30px}
   .stats dt{font-size:12px}
 }
+#grid article{display:flex;flex-direction:column}
+#grid article[hidden]{display:none}
+#grid article a{padding:12px 14px 9px;font-weight:550}
+.equipment{display:grid;grid-template-columns:1fr 1fr;margin:auto 14px 0;padding:10px 0 13px;border-top:1px solid #ffffff16}
+.equipment dt{font:600 10px system-ui;text-transform:uppercase;letter-spacing:.1em;color:#b6aaca}
+.equipment dd{grid-row:2;margin:3px 0 0;color:#f0eaf9;font-size:14px}
+.equipment :nth-child(n+3){border-left:1px solid #ffffff16;padding-left:16px}
 </style>
 <main>
 <nav><strong><em>✦</em> DexLoong</strong><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
@@ -201,6 +208,6 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 <p>The headline rank compares DexLoong with entries that have a published score in this snapshot. It is not an official leaderboard rank. Demo values are placeholders.</p>
 <p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value.</p>
 Score = 0.45 × success rate + 0.45 × stage completion + 10 × efficiency. Available only across all tasks and conditions.</details></footer>
-<hgroup id="gallery"><small>✦　GALLERY　✦</small><h2>Task videos</h2><p>Select a task title to see its results.</p><select id="clips" aria-label="Video task"><option>All 26 tasks</option></select></hgroup><div id="grid"></div>
+<hgroup id="gallery"><small>✦　GALLERY　✦</small><h2>Task videos</h2><p>12 simulated arm–hand configurations from Bench2Dex. Select a task title to see its results.</p><select id="clips" aria-label="Video task"><option>All 26 tasks</option></select></hgroup><div id="grid"></div>
 </main>
 </html>

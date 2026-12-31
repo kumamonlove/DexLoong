@@ -60,16 +60,16 @@ function showSummary(rows, methods, configurations) {
 }
 
 async function load() {
-  const [snapshot,csv] = await Promise.all(['bench2dex.json','dexloong.csv'].map(async path=>{
+  const [snapshot,csv] = await Promise.all(['bench2dex.json?v=2','dexloong.csv'].map(async path=>{
     const response = await fetch(path, path.endsWith('.csv') ? {cache:'no-cache'} : {})
     if (!response.ok) throw Error('Cannot load '+path)
     return response.text()
   }))
-  const {tasks,methods,ids,configurations} = JSON.parse(snapshot)
+  const {tasks,methods,ids,configurations,devices} = JSON.parse(snapshot)
   const rows = readTable(csv,tasks)
   const score = showSummary(rows, methods, configurations)
   tasks.forEach(name=>task.add(new Option(name)))
-  setupGallery(tasks,ids)
+  setupGallery(tasks,ids,devices)
   const groups = {
     Agent:'Robot-use agents', WAM:'World action models', VLA:'Vision-language-action models',
     IL:'Imitation learning', VTAM:'Visuo-tactile action models', VTWAM:'Visuo-tactile world action models'
@@ -168,7 +168,7 @@ async function availableVideos() {
   return new Set(paths.filter(path=>path.startsWith('/videos/')).map(path=>path.slice(8)))
 }
 
-function setupGallery(tasks,ids) {
+function setupGallery(tasks,ids,devices) {
   const clips = byId('clips')
   const cards = tasks.map((name,index)=>{
     clips.add(new Option(name))
@@ -183,7 +183,17 @@ function setupGallery(tasks,ids) {
       task.selectedIndex=index+1
       types.firstElementChild.click()
     }
-    card.append(placeholder,link)
+    const equipment = document.createElement('dl')
+    equipment.className = 'equipment'
+    const {arm,hand} = devices[ids[index]]
+    for (const [label,model] of [['Robot arm',arm],['Hand',hand]]) {
+      const dt = document.createElement('dt')
+      const dd = document.createElement('dd')
+      dt.textContent = label
+      dd.textContent = model
+      equipment.append(dt,dd)
+    }
+    card.append(placeholder,link,equipment)
     byId('grid').append(card)
     return card
   })
