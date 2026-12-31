@@ -91,6 +91,21 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 .hero h1 span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .hero h1 svg{display:block;width:100%;height:auto;overflow:visible}
 .hero p{font-size:14px;margin:8px 0 22px}
+.authors{display:grid;gap:6px;font:500 17px/1.55 system-ui;color:#f0eafd}
+.authors ul{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;list-style:none;margin:0;padding:0}
+.authors li{white-space:nowrap}
+.authors sup,.author-key sup{color:#ffce78;line-height:1;margin-left:3px;font-size:13px}
+.authors .contact,.author-key .contact{color:#c4b1fc}
+.author-key{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 20px;color:#baafcd;font-size:12px;margin:9px 0 17px}
+.author-key sup{margin:0 4px 0 0;vertical-align:baseline}
+@media(max-width:780px){
+  .authors{display:flex;justify-content:center;flex-wrap:wrap;font-size:15px;gap:6px 16px}
+  .authors ul{display:contents}
+  .author-key{gap:4px 12px;font-size:11px}
+}
+@media(max-width:530px){
+  .authors{display:grid;grid-template-columns:repeat(2,max-content);column-gap:22px;font-size:clamp(13px,3.8vw,16px)}
+}
 .rank{
   display:inline-flex;align-items:center;gap:13px;text-align:left;text-decoration:none;
   color:#f3ebff;line-height:1
@@ -207,6 +222,24 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
     </svg>
   </h1>
   <p>26 bimanual tasks · 4 conditions · 50 episodes per condition</p>
+  <div class="authors" role="group" aria-label="Authors" aria-describedby="author-key">
+    <ul aria-label="Equal contribution">
+      <li>Zeyang Gao<sup>*</sup></li>
+      <li>Siyang Shen<sup>*</sup></li>
+      <li>Yanwen Liu<sup>*</sup></li>
+    </ul>
+    <ul aria-label="Corresponding authors">
+      <li>Xiangtong Yao<sup class="contact">✉︎</sup></li>
+      <li>Yongyao Li<sup class="contact">✉︎</sup></li>
+      <li>Boyang Xing<sup class="contact">✉︎</sup></li>
+      <li>Yufei Liu<sup class="contact">✉︎</sup></li>
+      <li>Zhenshan Bing<sup class="contact">✉︎</sup></li>
+    </ul>
+  </div>
+  <div id="author-key" class="author-key">
+    <span><sup>*</sup>Equal contribution</span>
+    <span><sup class="contact">✉︎</sup>Corresponding authors</span>
+  </div>
   <div class="institutions" role="group" aria-label="Institutions">
     <a class="hric" href="https://www.openloong.net/" title="人形机器人（上海）有限公司 · 国家地方共建人形机器人创新中心">
       <img src="assets/hric.png" width="450" height="150" alt="National and Local Co-Built Humanoid Robotics Innovation Center">
