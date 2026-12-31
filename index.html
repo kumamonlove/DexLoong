@@ -6,7 +6,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4bf6b' d='M16 0Q16 16 32 16Q16 16 16 32Q16 16 0 16Q16 16 16 0'/%3E%3C/svg%3E">
 <link rel="preload" href="bench2dex.json?v=2" as="fetch" crossorigin>
 <link rel="preload" href="dexloong.csv" as="fetch" crossorigin>
-<script src="results.js?v=2" defer></script>
+<script src="results.js?v=3" defer></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:#eeeaf9;background:radial-gradient(ellipse 70% 430px at 50% 0,#302443,transparent),#100f18;font:15px/1.5 system-ui}
@@ -15,7 +15,6 @@ nav,.controls,.board-head{display:flex;align-items:center;justify-content:space-
 nav{padding:22px 0;border-bottom:1px solid #ffffff1c}
 a{color:#dcc1ff;text-underline-offset:4px}nav a{text-decoration:none}
 strong{font: bold 24px Georgia}em,small{color:#e6c280}
-hgroup{text-align:center;margin:48px 0 32px}
 small{font:12px monospace;letter-spacing:.2em}
 h1{font:normal clamp(36px,6vw,68px) Georgia;margin:8px 0}
 p,footer{color:#b4afc6;margin:8px 0}
@@ -84,23 +83,31 @@ footer summary{color:#dcc1ff;cursor:pointer}
   .track{height:4px}
   .tag,.source{font-size:10px;padding:1px 4px}
   .source{margin-left:4px}
-  hgroup{margin:30px 0}button{padding:6px}
+  button{padding:6px}
 }
-html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:22px 0 48px}article{border:1px solid #3b334f;border-radius:14px;overflow:hidden;background:#1b1926}article div,video{aspect-ratio:16/9;width:100%;display:grid;place-content:center;text-align:center;color:#bdaed7;background:radial-gradient(ellipse,#382955,transparent),repeating-linear-gradient(45deg,#241f35 0 1px,transparent 1px 14px)}article div:before{content:"◇";font:42px Georgia;color:#d6b274}article a{display:block;padding:14px;font-size:14px;text-decoration:none}article a:hover{text-decoration:underline}nav{gap:8px;font-size:14px}nav strong{margin-right:auto}#gallery h2{font-size:40px}
+html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:22px 0 48px}article{border:1px solid #3b334f;border-radius:14px;overflow:hidden;background:#1b1926}article div,video{aspect-ratio:16/9;width:100%;display:grid;place-content:center;text-align:center;color:#bdaed7;background:radial-gradient(ellipse,#382955,transparent),repeating-linear-gradient(45deg,#241f35 0 1px,transparent 1px 14px)}article div:before{content:"◇";font:42px Georgia;color:#d6b274}article a{display:block;padding:14px;font-size:14px;text-decoration:none}article a:hover{text-decoration:underline}nav{gap:8px;font-size:14px}nav strong{margin-right:auto}
 .hero{text-align:center;padding:32px 0 0}
-.hero h1{margin:10px 0 0;font-size:clamp(54px,7vw,84px);letter-spacing:-.045em}
+.hero h1{width:min(100%,496px);margin:16px auto 0;position:relative;line-height:1}
+.hero h1 span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.hero h1 svg{display:block;width:100%;height:auto;overflow:visible}
 .hero p{font-size:14px;margin:8px 0 22px}
 .rank{
-  display:inline-flex;align-items:center;gap:10px;color:#ffce74;
-  font:17px Georgia,serif;border-radius:40px;padding:5px 12px;
-  background:linear-gradient(105deg,#fcb8540b,#efae3821,#fcb8540b);
-  border:1px solid #d9ac5255
+  display:inline-flex;align-items:center;gap:13px;text-align:left;text-decoration:none;
+  color:#f3ebff;line-height:1
 }
 .rank[hidden]{display:none}
-.rank b{font:700 22px Georgia,serif}
-.rank svg{width:16px;height:24px;fill:currentColor}
-.rank svg:last-child{transform:scaleX(-1)}
-.rank span{font:600 11px system-ui;text-transform:uppercase;letter-spacing:.1em;border-left:1px solid #caa1567a;padding-left:10px}
+.rank::before,.rank::after{
+  content:"";width:clamp(32px,8vw,100px);height:1px;
+  background:linear-gradient(90deg,transparent,#d9b36b99)
+}
+.rank::after{transform:scaleX(-1)}
+.rank b{
+  font:italic bold 46px/1 Georgia,serif;letter-spacing:-.045em;color:#ffd27c;
+  text-shadow:0 2px 22px #edac3529
+}
+.rank span{font:600 16px/1.2 system-ui;letter-spacing:.01em}
+.rank small{display:block;margin-top:4px;font:600 10px/1.2 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.rank:hover b{color:#ffebbc}
 .institutions{
   max-width:760px;margin:0 auto 26px;display:grid;align-items:center;
   grid-template-columns:1.12fr .95fr 1fr;padding:0 1%
@@ -129,8 +136,6 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 @media(max-width:370px){
   nav{font-size:12px;gap:6px}
   nav strong{font-size:19px}
-  .rank{gap:6px;font-size:15px;padding:4px 8px}
-  .rank span{padding-left:6px;font-size:10px}
   .hero p{max-width:220px;margin-inline:auto;text-wrap:balance}
   #types button{font-size:12px;padding:5px 4px}
 }
@@ -147,7 +152,23 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   .stats dt{font-size:12px}
 }
 #grid article{display:flex;flex-direction:column}
-#grid article[hidden]{display:none}
+.gallery-head{
+  position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;background:#100f18;padding:14px 0;border-bottom:1px solid #ffffff17
+}
+.gallery-head h2{font-size:32px}
+.gallery-head p{font-size:13px;margin:3px 0 0}
+#environments{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border:1px solid #3b334f;border-radius:12px;background:#191623}
+#environments button{font:500 14px system-ui;padding:7px 14px;color:#c9bfda}
+#environments button[aria-pressed=true]{border-color:#846335;background:#433224;color:#ffd486}
+@media(max-width:740px){
+  .gallery-head{padding:10px 0;gap:9px}
+  .gallery-head h2{font-size:26px}
+  .gallery-head p{font-size:12px}
+  #environments{width:100%}
+  #environments button{padding:7px 0}
+}
+#grid article video{display:block;object-fit:contain;background:#0d0b13}
 #grid article a{padding:12px 14px 9px;font-weight:550}
 .equipment{display:grid;grid-template-columns:1fr 1fr;margin:auto 14px 0;padding:10px 0 13px;border-top:1px solid #ffffff16}
 .equipment dt{font:600 10px system-ui;text-transform:uppercase;letter-spacing:.1em;color:#b6aaca}
@@ -157,12 +178,34 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 <main>
 <nav><strong><em>✦</em> DexLoong</strong><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
 <header class="hero">
-  <div id="rank" class="rank" hidden>
-    <svg viewBox="0 0 18 28" aria-hidden="true"><path id="laurel" d="M16 27Q3 22 6 8Q5 4 10 1Q10 6 7 8L6 12Q7 9 12 8Q11 13 6 14L7 18Q8 14 13 14Q12 18 8 19L11 23Q10 20 15 19Q15 23 12 24L17 26ZM6 14Q0 12 1 6Q5 8 6 14M8 20Q1 20 0 14Q5 15 8 20M13 25Q7 27 3 21Q9 21 13 25"/></svg>
-    <b id="position"></b> Bench2Dex <span id="rank-note"></span>
-    <svg viewBox="0 0 18 28" aria-hidden="true"><use href="#laurel"/></svg>
-  </div>
-  <h1>DexLoong</h1>
+  <a id="rank" class="rank" href="#leaderboard" hidden>
+    <b id="position"></b>
+    <span>Bench2Dex<small id="rank-note"></small></span>
+  </a>
+  <h1>
+    <span>DexLoong</span>
+    <svg viewBox="0 0 554 130" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gold" x2="0" y2="1">
+          <stop stop-color="#ffecae"/>
+          <stop offset=".62" stop-color="#f8c568"/>
+          <stop offset="1" stop-color="#da9243"/>
+        </linearGradient>
+      </defs>
+      <g fill="#f6f2ff">
+        <path fill-rule="evenodd" d="M4 12H37C92 12 92 92 37 92H4ZM21 28V76H36C69 76 69 28 36 28Z"/>
+        <path d="M149 66H102C105 82 124 84 135 73L146 82C139 90 130 94 118 94C74 94 74 28 118 28C139 28 152 44 149 66ZM102 54H134C131 38 106 37 102 54Z" fill-rule="evenodd"/>
+        <path d="M154 30H174L188 49L199 35Q203 30 211 30H222L198 60L223 92H203L188 72L176 87Q172 92 164 92H153L178 60Z"/>
+      </g>
+      <g fill="url(#gold)">
+        <path d="M233 5Q251 7 251 23V72C251 94 267 103 296 103C350 103 392 88 450 97Q463 99 473 104C395 89 336 126 271 116C246 112 233 98 233 75Z"/>
+        <path fill-rule="evenodd" d="M263 61a32 32 0 1 0 64 0a32 32 0 1 0-64 0M279 61a16 16 0 1 0 32 0a16 16 0 1 0-32 0M335 61a32 32 0 1 0 64 0a32 32 0 1 0-64 0M351 61a16 16 0 1 0 32 0a16 16 0 1 0-32 0"/>
+        <path d="M409 88V48Q409 37 402 30Q415 30 422 38C438 20 470 29 470 56V78Q470 86 476 92Q453 92 453 77V58C453 39 426 39 426 60V88Z"/>
+        <path fill-rule="evenodd" d="M548 61V79C548 114 524 128 496 121C481 117 478 107 481 100Q486 108 494 106Q490 111 500 112C517 114 531 102 531 85C510 103 481 87 481 61C481 18 548 17 548 61ZM498 61C498 84 531 84 531 61C531 38 498 38 498 61Z"/>
+        <path d="M511 30Q523 24 522 12Q530 16 529 26Q540 24 545 13Q547 28 532 36Z"/>
+      </g>
+    </svg>
+  </h1>
   <p>26 bimanual tasks · 4 conditions · 50 episodes per condition</p>
   <div class="institutions" role="group" aria-label="Institutions">
     <a class="hric" href="https://www.openloong.net/" title="人形机器人（上海）有限公司 · 国家地方共建人形机器人创新中心">
@@ -208,6 +251,20 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 <p>The headline rank compares DexLoong with entries that have a published score in this snapshot. It is not an official leaderboard rank. Demo values are placeholders.</p>
 <p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value.</p>
 Score = 0.45 × success rate + 0.45 × stage completion + 10 × efficiency. Available only across all tasks and conditions.</details></footer>
-<hgroup id="gallery"><small>✦　GALLERY　✦</small><h2>Task videos</h2><p>12 simulated arm–hand configurations from Bench2Dex. Select a task title to see its results.</p><select id="clips" aria-label="Video task"><option>All 26 tasks</option></select></hgroup><div id="grid"></div>
+<section id="gallery" aria-labelledby="gallery-title">
+  <header class="gallery-head">
+    <div>
+      <h2 id="gallery-title">Task videos</h2>
+      <p>26 tasks · 12 simulated arm–hand configurations</p>
+    </div>
+    <div id="environments" role="group" aria-label="Video environment">
+      <button type="button" data-env="none" aria-pressed="true">None</button>
+      <button type="button" data-env="equi" aria-pressed="false">Equi.</button>
+      <button type="button" data-env="inv" aria-pressed="false">Inv.</button>
+      <button type="button" data-env="full" aria-pressed="false">Full</button>
+    </div>
+  </header>
+  <div id="grid"></div>
+</section>
 </main>
 </html>

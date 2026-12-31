@@ -18,7 +18,7 @@
 
 ## 视频
 
-将 H.264 MP4 放在 videos/，保留编号前导零。未提供视频时自动显示占位。
+将 H.264 MP4 放在 videos/，保留编号前导零。文件名按任务编号和环境命名，如 03_none.mp4、03_equi.mp4、03_inv.mp4、03_full.mp4。默认展示 None 环境。下列不带环境后缀的文件名仅作为 None 的备选。缺失的环境显示占位，不会播放其他环境的视频。
 - videos/03.mp4  Wine Glass Plate Balance
 - videos/06.mp4  Fruit Bowl Loading
 - videos/07.mp4  Citrus Plate Loading

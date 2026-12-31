@@ -142,8 +142,7 @@ async function load() {
   }
   metric.onchange = ()=>{
     if (metric.selectedIndex===2) {
-      task.selectedIndex = condition.selectedIndex = byId('clips').selectedIndex = 0
-      byId('clips').onchange()
+      task.selectedIndex = condition.selectedIndex = 0
     }
     render()
   }
@@ -169,18 +168,19 @@ async function availableVideos() {
 }
 
 function setupGallery(tasks,ids,devices) {
-  const clips = byId('clips')
+  const buttons = [...byId('environments').querySelectorAll('button')]
+  let active = buttons[0]
+  let files = new Set()
   const cards = tasks.map((name,index)=>{
-    clips.add(new Option(name))
     const card = document.createElement('article')
     const placeholder = document.createElement('div')
-    placeholder.textContent = 'Video coming soon'
     const link = document.createElement('a')
-    link.href = '#results'
+    link.href = '#leaderboard'
     link.textContent = ids[index]+' · '+name
     link.onclick = ()=>{
       if (metric.selectedIndex===2) metric.selectedIndex=0
       task.selectedIndex=index+1
+      condition.selectedIndex=buttons.indexOf(active)+1
       types.firstElementChild.click()
     }
     const equipment = document.createElement('dl')
@@ -195,23 +195,33 @@ function setupGallery(tasks,ids,devices) {
     }
     card.append(placeholder,link,equipment)
     byId('grid').append(card)
-    return card
+    return {card,placeholder}
   })
-  const galleryObserver = new IntersectionObserver(async entries=>{
-    if (!entries.some(entry=>entry.isIntersecting)) return
-    galleryObserver.disconnect()
-    const files = await availableVideos().catch(()=>new Set())
-    const playback = new IntersectionObserver(entries=>{
-      for (const entry of entries) if (!entry.isIntersecting) entry.target.pause()
-    })
-    cards.forEach((card,index)=>{
-      const file = ids[index]+'.mp4'
+  const playback = new IntersectionObserver(entries=>{
+    for (const entry of entries) if (!entry.isIntersecting) entry.target.pause()
+  })
+  function showEnvironment(button) {
+    active = button
+    const env = active.dataset.env
+    for (const btn of buttons) btn.setAttribute('aria-pressed',btn===active)
+    cards.forEach(({card,placeholder},index)=>{
+      const previous = card.querySelector('video')
+      if (previous) {
+        playback.unobserve(previous)
+        previous.pause()
+        previous.onerror = null
+        previous.removeAttribute('src')
+        previous.load()
+        previous.replaceWith(placeholder)
+      }
+      placeholder.textContent = active.textContent+' · Video coming soon'
+      let file = ids[index]+'_'+env+'.mp4'
+      if (env==='none' && !files.has(file)) file = ids[index]+'.mp4'
       if (!files.has(file)) return
-      const placeholder = card.firstElementChild
       const video = document.createElement('video')
       video.controls = video.playsInline = video.muted = video.loop = true
       video.preload = 'none'
-      video.setAttribute('aria-label',tasks[index])
+      video.setAttribute('aria-label',tasks[index]+' · '+active.textContent)
       video.onmouseenter = ()=>video.play().catch(()=>{})
       video.onmouseleave = ()=>video.pause()
       video.onerror = ()=>{
@@ -222,14 +232,16 @@ function setupGallery(tasks,ids,devices) {
       placeholder.replaceWith(video)
       playback.observe(video)
     })
+  }
+  for (const button of buttons) button.onclick = ()=>{
+    if (active!==button) showEnvironment(button)
+  }
+  showEnvironment(active)
+  const galleryObserver = new IntersectionObserver(async entries=>{
+    if (!entries.some(entry=>entry.isIntersecting)) return
+    galleryObserver.disconnect()
+    files = await availableVideos().catch(()=>new Set())
+    if (files.size) showEnvironment(active)
   },{rootMargin:'200px'})
   galleryObserver.observe(byId('grid'))
-  clips.onchange = ()=>cards.forEach((card,i)=>{
-    card.hidden = clips.selectedIndex!==0 && clips.selectedIndex!==i+1
-    if (card.hidden) card.querySelector('video')?.pause()
-  })
-  task.addEventListener('change',()=>{
-    clips.selectedIndex=task.selectedIndex
-    clips.onchange()
-  })
 }
