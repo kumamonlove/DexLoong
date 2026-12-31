@@ -127,6 +127,9 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 .rank span{font:600 16px/1.2 system-ui;letter-spacing:.01em}
 .rank small{display:block;margin-top:4px;font:600 10px/1.2 system-ui;letter-spacing:.13em;text-transform:uppercase}
 .rank:hover b{color:#ffebbc}
+.rank .external{font:500 13px system-ui;color:#ffce78;margin-left:4px}
+.score-link{color:inherit;text-decoration:none}
+.score-link:hover,.score-link:focus-visible{text-decoration:underline;color:#ffce78}
 .institutions{
   max-width:610px;margin:0 auto 22px;display:grid;align-items:center;
   grid-template-columns:1.12fr .95fr 1fr;padding:0 1%
@@ -197,9 +200,9 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 <main id="top">
 <nav><a class="brand" href="#top" aria-label="DexLoong"><svg viewBox="0 0 554 130" aria-hidden="true"><use href="#wordmark"/></svg></a><a href="#results">Results</a><a href="#gallery">Gallery</a><a href="https://github.com/kumamonlove/DexLoong">GitHub ↗</a></nav>
 <header class="hero">
-  <a id="rank" class="rank" href="#leaderboard" hidden>
+  <a id="rank" class="rank" href="https://bench2dex.github.io/Bench2Dex-Leaderboard/" target="_blank" rel="noopener noreferrer" title="Open the official Bench2Dex leaderboard in a new tab" hidden>
     <b id="position">—</b>
-    <span>Bench2Dex<small>Overall rank</small></span>
+    <span>Bench2Dex<span class="external" aria-hidden="true">↗</span><small>Overall rank</small></span>
   </a>
   <h1>
     <span>DexLoong</span>
@@ -260,7 +263,7 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
   </div>
   <dl class="stats" id="results" aria-label="Overall results">
     <div><dt>success rate,<br>all 26 tasks</dt><dd id="overall-sr">—</dd></div>
-    <div><dt>Bench2Dex score<br><span id="score-note">all conditions</span></dt><dd id="overall-score">—</dd></div>
+    <div><dt><a class="score-link" href="https://bench2dex.github.io/Bench2Dex-Leaderboard/" target="_blank" rel="noopener noreferrer" title="Open the official Bench2Dex leaderboard in a new tab">Bench2Dex score</a><br><span id="score-note">all conditions</span></dt><dd id="overall-score">—</dd></div>
     <div><dt>arm–hand<br>configurations</dt><dd id="setups">—</dd></div>
     <div><dt>expert examples or<br>models at test time</dt><dd aria-label="Not yet confirmed">—</dd></div>
   </dl>
@@ -286,7 +289,7 @@ html{scroll-padding-top:20px}#grid{display:grid;grid-template-columns:repeat(aut
 </table>
 <button id="expand-board" type="button" aria-expanded="false" aria-controls="standings" hidden></button>
 <footer>
-<span>Local comparison · <a href="https://bench2dex.github.io/Bench2Dex-Leaderboard/">Bench2Dex ↗</a> · 28 Dec 2026</span>
+<span>Local comparison · <a href="https://bench2dex.github.io/Bench2Dex-Leaderboard/" target="_blank" rel="noopener noreferrer">Bench2Dex ↗</a> · 28 Dec 2026</span>
 <details><summary>Scoring &amp; ranking</summary>
 <p>The overall rank compares our measured results with the published scores in this snapshot. It is independent of the official leaderboard.</p>
 <p>All method types share one ranking. Type filters preserve overall ranks. Ties share a rank. A dash indicates an unavailable value. Unscored methods do not receive a rank.</p>
